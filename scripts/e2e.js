@@ -21,7 +21,7 @@ let page = null;
 
   /* ---------- 1) jeu.html : overlays du menu ---------- */
   await page.goto(root + '/jeu.html');
-  await page.waitForSelector('#chapSel');
+  await page.waitForSelector('.modeTg');
   const h1 = await page.evaluate(() => { const v = document.getElementById('vol'); const a = v.hidden; document.getElementById('set').click(); return a; });
   const h2 = await page.evaluate(() => document.getElementById('vol').hidden);
   if (h1 === h2) throw new Error('#vol ne bascule pas via ⚙ (hidden=' + h1 + '→' + h2 + ')');
@@ -30,13 +30,12 @@ let page = null;
 
   /* ---------- 2) début de partie complet ---------- */
   await page.reload();
+  await page.waitForSelector('.modeTg');
+  await page.click('.modeTg button:nth-child(2)'); /* bascule en mode Test */
   await page.waitForSelector('#chapSel');
   await page.selectOption('#chapSel', { index: 0 });
-  await page.locator('#mn .st', { hasText: /Commencer/ }).first().click();
-  console.log('e2e 3/6: chapitre 1 cliqué (ouverture directe, plus de bibliothèque)');
-  /* menu déroulant des actes : lancer l'acte 1 */
-  const act1 = page.locator('.actsWrap .actBtn').first();
-  try { await act1.waitFor({ state: 'visible', timeout: 4000 }); await act1.click(); console.log('e2e 4/6b: acte 1 choisi'); } catch (e3) {}
+  await page.locator('#mn .st', { hasText: /^\u25b6 Commencer/ }).first().click();
+  console.log('e2e 3/6: chapitre 1 lanc\u00e9 depuis le panneau Test (d\u00e9marrage direct, plus de liste d\u2019actes)');
 
   /* start() : nameGate D'ABORD, puis introH (prologue en cartes + lock screen) */
   const gate = await page.$('#nameGate');

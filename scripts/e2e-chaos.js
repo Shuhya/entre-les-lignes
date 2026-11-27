@@ -43,13 +43,12 @@ const log = m => console.log('e2e-chaos: ' + m);
   /* accélération de lecture (sl()/SPD) pour tenir dans le budget CI */
   await page.addInitScript(v => { try { localStorage.setItem('etl_spd', String(v)); } catch (e) {} }, SPDV);
   await page.goto(root + '/jeu.html');
+  await page.waitForSelector('.modeTg');
+  await page.click('.modeTg button:nth-child(2)'); /* mode Test */
   await page.waitForSelector('#chapSel');
   await page.selectOption('#chapSel', { index: 0 });
-  await page.locator('#mn .st', { hasText: /Commencer/ }).first().click();
-  log('chapitre 1 cliqué (ouverture directe, plus de bibliothèque)');
-
-  const act1 = page.locator('.actsWrap .actBtn').first();
-  try { await act1.waitFor({ state: 'visible', timeout: 4000 }); await act1.click(); log('acte 1 choisi'); } catch (e) {}
+  await page.locator('#mn .st', { hasText: /^\u25b6 Commencer/ }).first().click();
+  log('chapitre 1 lanc\u00e9 depuis le panneau Test');
 
   const gate = await page.$('#nameGate');
   if (gate) {
@@ -117,13 +116,16 @@ const log = m => console.log('e2e-chaos: ' + m);
     /* menu bibliothèque ouvert : carte histoire (reprise via chap → rsOv),
        sinon carte chapitres (row « 1. ») — sinon on resterait bloqué dessus */
     if (await menuOn()) {
-      if (await clickIf('#mn .actsWrap .actBtn')) { await page.waitForTimeout(400); return true; }
-      { const sel = await page.$('#mn #chapSel');
+      /* mode Joueur : gros bouton Jouer (reprend ou commence) */
+      const jb = await page.$('#mn .jouerBtn');
+      if (jb && await jb.isVisible()) { try { await jb.click({ timeout: 3000 }); await page.waitForTimeout(400); return true; } catch (e) {} }
+      /* sinon : bascule Test puis chapitre via d\u00e9roulant */
+      const tg = await page.$('#mn .modeTg button:nth-child(2)');
+      if (tg) { try { await tg.click(); await page.waitForTimeout(250); } catch (e) {}
+        const sel = await page.$('#mn #chapSel');
         if (sel) { await page.selectOption('#mn #chapSel', { index: 0 });
-          const cm = page.locator('#mn .st', { hasText: /Commencer/ }).first();
+          const cm = page.locator('#mn .st', { hasText: /^\u25b6 Commencer/ }).first();
           if (await cm.count()) { try { await cm.click({ timeout: 3000 }); await page.waitForTimeout(400); return true; } catch (e) {} } } }
-      const cm2 = page.locator('#mn .st', { hasText: /Commencer/ }).first();
-      if (await cm2.count()) { try { await page.selectOption('#mn #chapSel', { index: 0 }); await cm2.click({ timeout: 3000 }); await page.waitForTimeout(400); return true; } catch (e) {} }
     }
     /* nameGate : après une reprise navigation le jeu peut redémarrer du début */
     { const g = await page.$('#nameGate'); if (g && await g.isVisible()) {
