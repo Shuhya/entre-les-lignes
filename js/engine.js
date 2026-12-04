@@ -601,8 +601,8 @@ function bioOv(cb){const nm=(st&&st.pname)||"";const insp=(st&&st.pf)?"ancienne 
  o.innerHTML='<div class="proCard"><div class="proK">Toi</div><h2>Qui es-tu ?</h2><p class="ngP"></p><p class="ngP"></p><button class="proBtn bioGo">Suivant</button></div>';
  $("app").append(o);
  const P=o.querySelectorAll(".ngP");
- P[0].textContent=gf(nm+", "+insp+" à la brigade urbaine de Vaubris. Six ans de service et une enquête sur la Larme, la drogue de Vaubris.");
- P[1].textContent=gf("Tu as été trop curieux pour les dealers. Ton chef t'a ordonné d'arrêter. Tu as rendu ton badge plutôt que te taire. Depuis : réparateur indépendant. Eux n'ont rien oublié... le hack de ces six derniers jours a commencé là.");
+ P[0].textContent=gf(nm+", "+insp+" à la brigade urbaine de Vaubris. Six ans de service et une enquête sur la Larme, la drogue qui noie la ville.");
+ P[1].textContent=gf("Tu as été trop curieux pour les dealers. Ton chef t'a ordonné d'arrêter. Tu as rendu ton badge plutôt que te taire. Depuis : réparateur indépendant. Eux n'ont rien oublié... c'est là que le piratage de ces six derniers jours a commencé.");
  o.querySelector(".bioGo").onclick=()=>{try{hit(660,.05,.08)}catch(x){}cb&&cb();o.remove()}}
 /* ---- v2.75 : genre du joueur + prénom ---- */
 function gf(t){if(!st||!st.pf)return String(t);return String(t)
