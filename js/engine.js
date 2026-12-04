@@ -19,7 +19,7 @@ const R=(a,b)=>a+Math.random()*(b-a),Pk=a=>a[Math.random()*a.length|0];
 function hit(f,d,v,ty="bandpass",a=.01,q=1){const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime;s.buffer=nz;fl.type=ty;fl.frequency.value=f;fl.Q.value=q;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(fl);fl.connect(g);g.connect(ag);s.start(t,Math.random()*(nz.duration-d-1),d+.1)}
 function tn(f,f2,d,v,a=.01){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(ag);o.start(t);o.stop(t+d)}
 const steps=n=>{for(let i=0;i<n;i++)setTimeout(()=>hit(R(150,260),.09,R(.03,.06),"lowpass"),i*R(380,520))};
-const VER="2.249";
+const VER="2.250";
 const LKLOCK='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"><rect x="5" y="10.5" width="14" height="10" rx="2.6"/><path d="M8.2 10.5V7.6a3.8 3.8 0 0 1 7.6 0v2.9"/></svg>';
 /* ---- v2.85 : vrai téléphone = pas de nav du bas, sbar allégée (l'heure fiction reste) ---- */
 function updMob(){try{document.body.classList.toggle("mob",!PC&&(typeof matchMedia==="function")&&matchMedia("(pointer:coarse)").matches)}catch(e){}}
@@ -284,8 +284,8 @@ function incCallOv(n,done){try{if(navigator.vibrate)navigator.vibrate([70,50,70,
  const ph=(nm==="C.")?null:avOf(nm);if(ph){av.style.backgroundImage='url('+ph+')'}else av.textContent="\u{1F464}";
  const tb=document.createElement("div");tb.className="incTb";const ne=document.createElement("b");ne.textContent=nm;const se=document.createElement("small");se.textContent=sub+" · appel entrant…";tb.append(ne,se);
  const bt=document.createElement("div");bt.className="incBtns";
- const dec=document.createElement("button");dec.className="incDec";dec.innerHTML='<i>\u{1F4F5}</i>';
- const acc=document.createElement("button");acc.className="incAcc";acc.innerHTML='<i>\u{1F4DE}</i>';
+ const dec=document.createElement("button");dec.className="incDec";dec.innerHTML='<i>\u{1F4F5}</i> Refuser';
+ const acc=document.createElement("button");acc.className="incAcc";acc.innerHTML='<i>\u{1F4DE}</i> D\u00e9crocher';
  bt.append(dec,acc);o.append(av,tb,bt);
  $("app").append(o);
  let rg=null;try{rg=setInterval(()=>{beep(880,.09,.05);setTimeout(()=>beep(1175,.12,.045),140)},1500);beep(880,.09,.05);setTimeout(()=>beep(1175,.12,.045),140)}catch(e){}
@@ -352,7 +352,7 @@ function endScreen(t,x,seen){seen=(seen||[]).filter(t2=>endsList(SS).includes(t2
    const l1=document.createElement("div");l1.style.cssText="font-size:13px;color:#ffd166";
    l1.textContent="\uD83C\uDFC1 Fin d\u00E9couverte \u2014 "+t;
    const l2=document.createElement("div");l2.style.cssText="margin-top:4px;font-size:13px;color:#ffffffa0";
-   l2.textContent="Fins : "+got.length+" / "+all.length+(got.length<all.length?("\u00B7 encore "+(all.length-got.length)+" fin"+((all.length-got.length)>1?"s":"")+" \u00E0 d\u00E9couvrir"):"\u00B7 toutes trouv\u00E9es \u2728");
+   l2.textContent="🏁 "+got.length+" / "+all.length+" fin"+(all.length>1?"s":"")+" découverte"+(all.length>1?"s":"")+" — rejouer peut mener à une autre fin. Fins : "+got.length+" / "+all.length+(got.length<all.length?("\u00B7 encore "+(all.length-got.length)+" fin"+((all.length-got.length)>1?"s":"")+" \u00E0 d\u00E9couvrir"):"\u00B7 toutes trouv\u00E9es \u2728");
    es.append(l1);es.append(l2);c.append(es)}
  }catch(e){}
  const F=(typeof ETL_FINS!=="undefined"&&ETL_FINS&&ETL_FINS[t])?ETL_FINS[t]:null;
@@ -1198,6 +1198,9 @@ function ch2go(s,base,fl,k){SC=1;if(k!=null){const acts=(s.ch[1][2]&&s.ch[1][2].
     if(ok&&!firstOk)firstOk=i;
     const o=document.createElement('option');o.value=i;o.textContent='Chapitre '+(i+1)+' \u00B7 '+h[0]+(ok?'':' \u00B7 \uD83D\uDD12');o.disabled=!ok;sel.append(o)});
    sel.value=String(firstOk);pT.append(sel);
+   const lockHint=document.createElement('p');lockHint.className='proTxt lockHint';lockHint.style.color='var(--gold)';lockHint.hidden=true;
+   const updLock=()=>{const o2=(sel.options&&sel.selectedIndex>=0)?sel.options[sel.selectedIndex]:null;lockHint.hidden=!(o2&&o2.disabled);lockHint.textContent='\uD83D\uDD12 Ce chapitre se d\u00e9bloque en terminant le chapitre 1.'};
+   sel.onchange=()=>{updLock();fillActs()};updLock();pT.append(lockHint);
    const al=document.createElement('p');al.className='proTxt';al.textContent='Quel acte\u00a0?';pT.append(al);
    const asel=document.createElement('select');asel.className='finSel';asel.id='actSel';asel.setAttribute('aria-label','Choisir un acte');
    const fillActs=()=>{const i2=+sel.value;const acts=(s.ch[i2][2]&&s.ch[i2][2].length)?s.ch[i2][2]:[[s.ch[i2][0],s.ch[i2][1]]];asel.innerHTML='';

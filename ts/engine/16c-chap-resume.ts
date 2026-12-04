@@ -51,6 +51,9 @@
     if(ok&&!firstOk)firstOk=i;
     const o=document.createElement('option');o.value=i;o.textContent='Chapitre '+(i+1)+' \u00B7 '+h[0]+(ok?'':' \u00B7 \uD83D\uDD12');o.disabled=!ok;sel.append(o)});
    sel.value=String(firstOk);pT.append(sel);
+   const lockHint=document.createElement('p');lockHint.className='proTxt lockHint';lockHint.style.color='var(--gold)';lockHint.hidden=true;
+   const updLock=()=>{const o2=(sel.options&&sel.selectedIndex>=0)?sel.options[sel.selectedIndex]:null;lockHint.hidden=!(o2&&o2.disabled);lockHint.textContent='\uD83D\uDD12 Ce chapitre se d\u00e9bloque en terminant le chapitre 1.'};
+   sel.onchange=()=>{updLock();fillActs()};updLock();pT.append(lockHint);
    const al=document.createElement('p');al.className='proTxt';al.textContent='Quel acte\u00a0?';pT.append(al);
    const asel=document.createElement('select');asel.className='finSel';asel.id='actSel';asel.setAttribute('aria-label','Choisir un acte');
    const fillActs=()=>{const i2=+sel.value;const acts=(s.ch[i2][2]&&s.ch[i2][2].length)?s.ch[i2][2]:[[s.ch[i2][0],s.ch[i2][1]]];asel.innerHTML='';

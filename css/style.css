@@ -1150,3 +1150,11 @@ body.wa #app{background-color:var(--phone)}
 .jouerBtn:active{transform:scale(.98)}
 .effLink{align-self:center;border:0;background:transparent;color:var(--tx-2);font:500 12.5px system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px}
 .effLink:hover{color:var(--tx)}
+
+/* ---- v2.250 : appel plus guidé + fins visibles ---- */
+.incBtns{display:flex;gap:18px;justify-content:center;margin-top:18px}
+.incBtns button{min-width:118px;padding:14px 10px;font:700 15px system-ui,sans-serif;border-radius:var(--r-full);border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}
+.incBtns button i{font-style:normal;font-size:26px}
+.incDec{background:#e5484d33;color:#ff8589;border:1px solid #e5484d66}
+.incAcc{background:#2f9e4433;color:#6ee7a0;border:1px solid #2f9e4466}
+.lockHint{margin:2px 0 8px;font-size:13px}
